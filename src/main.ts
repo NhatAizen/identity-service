@@ -4,8 +4,8 @@ dotenv.config();
 
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AuthController } from './auth_controller';
-import { AuthService } from './auth_service';
+import { AuthController } from './auth/controller/auth_controller';
+import { AuthService } from './auth/service/auth_service';
 
 @Module({
   controllers: [AuthController],

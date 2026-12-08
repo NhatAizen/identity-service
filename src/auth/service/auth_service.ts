@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/
 import { Pool } from 'pg';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
-import { AuthDto } from './auth_dto';
+import { AuthDto } from '../dto/auth_dto';
 
 @Injectable()
 export class AuthService {

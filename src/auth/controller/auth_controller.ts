@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Inject } from '@nestjs/common';
-import { AuthService } from './auth_service';
-import { AuthDto } from './auth_dto';
+import { AuthService } from '../service/auth_service';
+import { AuthDto } from '../dto/auth_dto';
 
 @Controller('auth')
 export class AuthController {
