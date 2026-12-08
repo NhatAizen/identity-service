@@ -1,0 +1,14 @@
+# Thư mục thư viện
+node_modules/
+
+# File chứa thông tin bảo mật (Database URL, mật khẩu...)
+.env
+.env.*
+
+# Thư mục build (nếu có)
+dist/
+
+# File log và hệ điều hành
+npm-debug.log*
+.DS_Store
+Thumbs.db
