@@ -1,104 +1,63 @@
 # Identity Service
 
-Dịch vụ Backend xác thực người dùng (Đăng ký & Đăng nhập) được xây dựng bằng **NestJS**, **TypeScript** và kết nối cơ sở dữ liệu đám mây **Aiven PostgreSQL**.
+Dịch vụ xác thực người dùng bằng **NestJS**, **TypeScript** (`tsx`) và **Aiven PostgreSQL**.
 
-## Công nghệ sử dụng
+## Công nghệ
 
-* **Framework:** NestJS (Node.js)
-* **Ngôn ngữ:** TypeScript (chạy qua `tsx`)
-* **Database:** PostgreSQL (Cloud trên Aiven)
-* **Driver & Bảo mật:** `pg` (node-postgres), `bcryptjs` (mã hóa mật khẩu), `crypto` (tạo session token)
+- NestJS, chạy bằng `tsx`
+- PostgreSQL qua `pg` (không dùng ORM)
+- `bcryptjs` để băm mật khẩu
+- `@nestjs/jwt` để tạo và xác minh JWT
 
----
+## Cài đặt và chạy
 
-## Cấu trúc thư mục
-
-```text
-identity-service/
-├── src/
-│   ├── auth_controller.ts   # Định nghĩa các endpoints API (/auth/register, /auth/login)
-│   ├── auth_dto.ts          # Định nghĩa khuôn mẫu dữ liệu đầu vào (DTO)
-│   ├── auth_service.ts      # Xử lý logic nghiệp vụ, băm mật khẩu và truy vấn PostgreSQL
-│   └── main.ts              # Điểm khởi chạy ứng dụng NestJS
-├── .env                     # Cấu hình biến môi trường (PORT, DATABASE_URL)
-├── package.json             # Danh sách thư viện và scripts của dự án
-└── tsconfig.json            # Cấu hình trình biên dịch TypeScript
-```
-
----
-
-## Hướng dẫn cài đặt và chạy dự án
-
-### 1. Cài đặt thư viện
 ```bash
 npm install
 ```
 
-### 2. Cấu hình Database (Aiven PostgreSQL)
-1. Truy cập SQL Editor trên **Aiven Console** và chạy câu lệnh sau để khởi tạo bảng `users`:
-   ```sql
-   CREATE TABLE users (
-     id SERIAL PRIMARY KEY,
-     email VARCHAR(255) UNIQUE NOT NULL,
-     password VARCHAR(255) NOT NULL,
-     token VARCHAR(255)
-   );
-   ```
-2. Tạo file `.env` ở thư mục gốc và điền chuỗi kết nối (Service URI) từ Aiven:
-   ```env
-   PORT=3000
-   DATABASE_URL="postgres://avnadmin:MAT_KHAU@https://aivencloud.com"
-   ```
+Tạo `.env` ở thư mục gốc, điền Service URI từ Aiven và đặt secret JWT:
 
-### 3. Khởi chạy Server
+```env
+PORT=3000
+DATABASE_URL="postgres://avnadmin:MAT_KHAU@HOST:PORT/DEFAULTDB?sslmode=require"
+JWT_SECRET="replace-with-a-long-random-secret"
+```
+
+Khởi chạy từ thư mục dự án:
+
 ```bash
 npx tsx src/main.ts
 ```
-Server sẽ khởi động tại địa chỉ: `http://localhost:3000`
 
----
+Server mặc định chạy tại `http://localhost:3000`.
 
-## Tài liệu API
+## Database Aiven
 
-### 1. Đăng ký tài khoản
-* **Method:** `POST`
-* **Endpoint:** `/auth/register`
-* **Body (JSON):**
-  ```json
-  {
-    "email": "admin@gmail.com",
-    "password": "123"
-  }
-  ```
-* **Phản hồi thành công (`201 Created`):**
-  ```json
-  {
-    "message": "Đăng ký thành công",
-    "user": {
-      "id": 1,
-      "email": "admin@gmail.com"
-    }
-  }
-  ```
+Bảng `users` cần có các cột `id`, `email`, `password`, `token`. Chỉ chạy lệnh tạo bảng trong SQL Editor của Aiven nếu bảng chưa tồn tại:
 
-### 2. Đăng nhập
-* **Method:** `POST`
-* **Endpoint:** `/auth/login`
-* **Body (JSON):**
-  ```json
-  {
-    "email": "admin@gmail.com",
-    "password": "123"
-  }
-  ```
-* **Phản hồi thành công (`201 Created`):**
-  ```json
-  {
-    "message": "Đăng nhập thành công",
-    "token": "a1b2c3d4e5f6...",
-    "user": {
-      "id": 1,
-      "email": "admin@gmail.com"
-    }
-  }
-  ```
+```sql
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  token TEXT
+);
+```
+
+Nếu `users` đã tồn tại, không chạy lại `CREATE TABLE`. Nếu `token` đang là `VARCHAR(255)`, chạy riêng:
+
+```sql
+ALTER TABLE public.users ALTER COLUMN token TYPE TEXT;
+```
+
+Ứng dụng không tự tạo hoặc sửa schema.
+
+## API
+
+- `POST /auth/register` — đăng ký bằng `email`, `password`.
+- `POST /auth/login` — đăng nhập và nhận JWT (hạn một ngày).
+- `GET /auth/me` — lấy user hiện tại.
+- `PATCH /auth/change-password` — đổi mật khẩu.
+- `POST /auth/logout` — đăng xuất và thu hồi token.
+
+Các route `/auth/me`, `/auth/change-password` và `/auth/logout` cần header `Authorization: Bearer <jwt>`. Email phải hợp lệ và mật khẩu tối thiểu 6 ký tự.
