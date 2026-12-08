@@ -3,7 +3,8 @@ node_modules/
 
 # File chứa thông tin bảo mật (Database URL, mật khẩu...)
 .env
-.env.*
+!.env.example
+
 
 # Thư mục build (nếu có)
 dist/
